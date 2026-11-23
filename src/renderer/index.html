@@ -1,0 +1,124 @@
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob:; worker-src blob:; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' csc: https: blob:; connect-src 'self' csc: https:; font-src 'self'; base-uri 'none'; form-action 'none'">
+<title>ApOSoundCloud</title>
+<link rel="stylesheet" href="csc://app/css/tokens.css">
+<link rel="stylesheet" href="csc://app/css/base.css">
+<link rel="stylesheet" href="csc://app/css/app.css">
+
+<div id="root">
+  <header class="titlebar">
+    <div class="brand"><span class="dot"></span><span>ApOSoundCloud</span></div>
+    <div class="grow"></div>
+    <div class="controls">
+      <button class="ibtn" id="win-min" title="Minimise"><span class="icon">remove</span></button>
+      <button class="ibtn" id="win-max" title="Maximise"><span class="icon">crop_square</span></button>
+      <button class="ibtn close" id="win-close" title="Close"><span class="icon">close</span></button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <nav class="rail" id="rail"></nav>
+
+    <div class="content">
+      <div class="topbar">
+        <button class="ibtn" id="btn-back" title="Back (Alt+←)" disabled><span class="icon">arrow_back</span></button>
+        <label class="search">
+          <span class="icon">search</span>
+          <input id="search-input" type="text" placeholder="Tracks, artists, playlists…" spellcheck="false">
+          <button class="ibtn sm" id="search-clear" hidden><span class="icon sm">close</span></button>
+        </label>
+        <div class="grow"></div>
+        <button class="ibtn" id="btn-refresh" title="Refresh"><span class="icon">refresh</span></button>
+      </div>
+
+      <div class="view scroll" id="view"></div>
+
+      <section class="nowplaying" id="nowplaying">
+        <div class="backdrop" id="np-backdrop"></div>
+        <button class="ibtn np-close" id="np-close" title="Minimise"><span class="icon">keyboard_arrow_down</span></button>
+        <canvas id="viz-full"></canvas>
+        <div class="np-inner">
+          <div class="np-art-wrap">
+            <canvas id="viz-radial"></canvas>
+            <img class="np-art" id="np-art" alt="">
+          </div>
+          <div>
+            <h1 id="np-title">—</h1>
+            <div class="np-artist" id="np-artist"></div>
+            <div class="np-context muted" id="np-context"></div>
+          </div>
+          <div class="np-actions">
+            <button class="ibtn" id="np-like" title="Like"><span class="icon">favorite</span></button>
+            <button class="ibtn" id="np-queue" title="Queue"><span class="icon">queue_music</span></button>
+            <button class="ibtn" id="np-open" title="Open on SoundCloud"><span class="icon">open_in_new</span></button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="queue" id="queue">
+        <header>
+          <h2>Queue</h2>
+          <button class="ibtn sm" id="queue-clear" title="Clear"><span class="icon sm">playlist_remove</span></button>
+          <button class="ibtn sm" id="queue-close"><span class="icon sm">close</span></button>
+        </header>
+        <div class="list scroll" id="queue-list"></div>
+      </aside>
+    </div>
+  </div>
+
+  <footer class="playbar">
+    <div class="now">
+      <div class="art no-art" id="pb-art" title="Open player">
+        <img id="pb-art-img" alt="">
+        <span class="icon fill art-fallback">graphic_eq</span>
+      </div>
+      <div class="meta grow">
+        <span class="title ellipsis" id="pb-title">Nothing playing</span>
+        <span class="sub ellipsis" id="pb-artist"></span>
+      </div>
+      <button class="ibtn sm" id="pb-like" title="Like"><span class="icon sm">favorite</span></button>
+    </div>
+
+    <div class="center">
+      <div class="controls">
+        <button class="ibtn" id="pb-shuffle" title="Shuffle"><span class="icon">shuffle</span></button>
+        <button class="ibtn" id="pb-prev" title="Previous"><span class="icon lg">skip_previous</span></button>
+        <button class="play-btn" id="pb-play"><span class="icon lg fill" id="pb-play-icon">play_arrow</span></button>
+        <button class="ibtn" id="pb-next" title="Next"><span class="icon lg">skip_next</span></button>
+        <button class="ibtn" id="pb-repeat" title="Repeat"><span class="icon">repeat</span></button>
+      </div>
+      <div class="seekrow">
+        <span class="mono" id="pb-time">0:00</span>
+        <div class="waveform" id="pb-wave">
+          <canvas id="wave-canvas"></canvas>
+          <div class="hover-line" id="wave-hover"></div>
+        </div>
+        <span class="mono" id="pb-dur">0:00</span>
+      </div>
+    </div>
+
+    <div class="right">
+      <canvas id="viz-mini"></canvas>
+      <button class="ibtn" id="pb-mute"><span class="icon">volume_up</span></button>
+      <div class="volume"><div class="slider" id="vol-slider"><div class="track"><div class="fill"></div></div><div class="knob"></div></div></div>
+      <button class="ibtn" id="pb-queue" title="Queue"><span class="icon">queue_music</span></button>
+      <button class="ibtn" id="pb-expand" title="Full screen"><span class="icon">open_in_full</span></button>
+    </div>
+  </footer>
+
+  <div class="scrim" id="scrim"></div>
+
+  <div class="dialog" id="settings-dialog">
+    <header>
+      <h2>Settings</h2>
+      <button class="ibtn" id="settings-close"><span class="icon">close</span></button>
+    </header>
+    <div class="dialog-body scroll" id="settings-body"></div>
+  </div>
+
+  <div class="toasts" id="toasts"></div>
+  <div id="login-host"></div>
+</div>
+
+<audio id="audio" preload="auto"></audio>
+<script type="module" src="csc://app/js/app.js"></script>

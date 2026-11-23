@@ -1,0 +1,12 @@
+# dependencies
+node_modules/
+
+# runtime state (holds a SoundCloud session token)
+settings.json
+*.log
+
+# editor / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store

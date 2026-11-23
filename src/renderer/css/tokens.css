@@ -1,0 +1,111 @@
+/*
+ * Load the variable fonts straight from disk. Referring to them by family name picks up
+ * a static instance via fontconfig, which drops the FILL/wght axes - the icons would all
+ * render outlined no matter what font-variation-settings says.
+ */
+@font-face {
+    font-family: 'Material Symbols Rounded Var';
+    src: url('csc://app/font/material-symbols-rounded.ttf');
+    font-weight: 100 700;
+    font-display: block;
+}
+
+@font-face {
+    font-family: 'Rubik Var';
+    src: url('csc://app/font/rubik.ttf');
+    font-weight: 300 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Rubik Var';
+    src: url('csc://app/font/rubik-italic.ttf');
+    font-weight: 300 900;
+    font-style: italic;
+    font-display: swap;
+}
+
+/*
+ * Design tokens lifted from the running caelestia-shell (Caelestia.Config.Tokens),
+ * so this app animates and rounds exactly like the rest of the desktop.
+ * Colour variables are filled in at runtime from ~/.local/state/caelestia/scheme.json.
+ */
+
+:root {
+    /* -------- shape (Tokens.rounding) -------- */
+    --rounding-scale: 1;
+    --r-xs: calc(4px * var(--rounding-scale));
+    --r-s: calc(8px * var(--rounding-scale));
+    --r-m: calc(12px * var(--rounding-scale));
+    --r-l: calc(16px * var(--rounding-scale));
+    --r-xl: calc(28px * var(--rounding-scale));
+    --r-xli: calc(32px * var(--rounding-scale));
+    --r-full: 9999px;
+
+    /* -------- spacing / padding (Tokens.spacing, Tokens.padding) -------- */
+    --s-xs: 4px;
+    --s-s: 8px;
+    --s-m: 12px;
+    --s-l: 16px;
+    --s-li: 20px;
+    --s-xl: 28px;
+    --s-xxl: 32px;
+
+    /* -------- motion durations (Tokens.anim.durations) -------- */
+    --anim-scale: 1;
+    --d-small: calc(200ms * var(--anim-scale));
+    --d-normal: calc(400ms * var(--anim-scale));
+    --d-large: calc(600ms * var(--anim-scale));
+    --d-xl: calc(1000ms * var(--anim-scale));
+    --d-fast-spatial: calc(350ms * var(--anim-scale));
+    --d-spatial: calc(500ms * var(--anim-scale));
+    --d-slow-spatial: calc(650ms * var(--anim-scale));
+    --d-fast-effects: calc(150ms * var(--anim-scale));
+    --d-effects: calc(200ms * var(--anim-scale));
+    --d-slow-effects: calc(300ms * var(--anim-scale));
+
+    /* -------- easing curves (Tokens.anim.*) --------
+       Verified by sampling the live curves out of caelestia-shell. The expressive
+       spatial curves overshoot past 1 on purpose: that is the M3 Expressive bounce. */
+    --e-standard: cubic-bezier(0.2, 0, 0, 1);
+    --e-standard-accel: cubic-bezier(0.3, 0, 1, 1);
+    --e-standard-decel: cubic-bezier(0, 0, 0, 1);
+    --e-emphasized: cubic-bezier(0.2, 0, 0, 1);
+    --e-emphasized-accel: cubic-bezier(0.3, 0, 0.8, 0.15);
+    --e-emphasized-decel: cubic-bezier(0.05, 0.7, 0.1, 1);
+    --e-fast-spatial: cubic-bezier(0.42, 1.67, 0.21, 0.9);
+    --e-spatial: cubic-bezier(0.38, 1.21, 0.22, 1);
+    --e-slow-spatial: cubic-bezier(0.39, 1.29, 0.35, 0.98);
+    --e-fast-effects: cubic-bezier(0.31, 0.94, 0.34, 1);
+    --e-effects: cubic-bezier(0.34, 0.8, 0.34, 1);
+    --e-slow-effects: cubic-bezier(0.34, 0.88, 0.34, 1);
+
+    /* -------- type (Tokens.font) -------- */
+    --font-sans: 'Rubik Var', 'Rubik', 'Noto Sans', system-ui, sans-serif;
+    --font-mono: 'JetBrainsMono NF', 'JetBrains Mono', monospace;
+    --font-icon: 'Material Symbols Rounded Var', 'Material Symbols Rounded';
+
+    --t-headline: 1.75rem;
+    --t-title-l: 1.375rem;
+    --t-title: 1.0625rem;
+    --t-body-l: 1rem;
+    --t-body: 0.875rem;
+    --t-body-s: 0.8125rem;
+    --t-label: 0.75rem;
+
+    /* -------- surface composition -------- */
+    --opacity: 0.86;
+    --shadow-1: 0 1px 3px rgb(0 0 0 / 0.3), 0 4px 8px rgb(0 0 0 / 0.15);
+    --shadow-2: 0 2px 6px rgb(0 0 0 / 0.35), 0 8px 24px rgb(0 0 0 / 0.22);
+    --shadow-3: 0 6px 16px rgb(0 0 0 / 0.4), 0 18px 48px rgb(0 0 0 / 0.3);
+}
+
+/* Honour both the in-app "no motion" setting and the desktop-level preference. */
+@media (prefers-reduced-motion: reduce) {
+    :root { --anim-scale: 0.001; }
+}
+
+:root[data-motion='off'] {
+    --anim-scale: 0.001;
+}

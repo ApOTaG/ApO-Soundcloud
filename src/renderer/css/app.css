@@ -1,0 +1,938 @@
+/* ================================================================ titlebar */
+
+.titlebar {
+    display: flex;
+    align-items: center;
+    gap: var(--s-s);
+    height: 40px;
+    padding: 0 var(--s-s) 0 var(--s-l);
+    flex: 0 0 auto;
+    -webkit-app-region: drag;
+    z-index: 40;
+}
+.titlebar .brand {
+    display: flex;
+    align-items: center;
+    gap: var(--s-s);
+    font-size: var(--t-body-s);
+    font-weight: 500;
+    color: var(--on-surface-variant);
+    letter-spacing: 0.02em;
+}
+.titlebar .brand .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: var(--r-full);
+    background: linear-gradient(135deg, var(--primary), var(--tertiary));
+}
+.titlebar .controls { display: flex; gap: 2px; -webkit-app-region: no-drag; }
+.titlebar .controls .ibtn { width: 34px; height: 34px; }
+.titlebar .controls .ibtn .icon { font-size: 18px; }
+.titlebar .controls .ibtn.close:hover { color: var(--on-error-container); }
+.titlebar .controls .ibtn.close:hover::after { background: var(--error); opacity: 0.9; }
+
+/* ================================================================ shell layout */
+
+.shell { display: flex; flex: 1 1 auto; min-height: 0; }
+
+/* ---------------------------------------------------------------- nav rail */
+
+.rail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--s-xs);
+    width: 84px;
+    padding: var(--s-s) 0 var(--s-m);
+    flex: 0 0 auto;
+}
+.rail .spacer { flex: 1 1 auto; }
+
+.rail-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    width: 68px;
+    padding: 4px 0 6px;
+    border-radius: var(--r-l);
+    color: var(--on-surface-variant);
+    transition: color var(--d-effects) var(--e-effects);
+}
+.rail-item .pill {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 32px;
+    border-radius: var(--r-full);
+    overflow: hidden;
+}
+/* The indicator scales in with the expressive spatial curve, matching the shell. */
+.rail-item .pill::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--secondary-container);
+    transform: scaleX(0.35);
+    opacity: 0;
+    transition:
+        transform var(--d-fast-spatial) var(--e-fast-spatial),
+        opacity var(--d-fast-effects) var(--e-fast-effects);
+}
+.rail-item .pill::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: currentColor;
+    opacity: 0;
+    transition: opacity var(--d-fast-effects) var(--e-fast-effects);
+}
+.rail-item .icon { position: relative; z-index: 1; }
+.rail-item .label {
+    font-size: var(--t-label);
+    font-weight: 500;
+    letter-spacing: 0.01em;
+}
+.rail-item:hover { color: var(--on-surface); }
+.rail-item:hover .pill::after { opacity: 0.09; }
+.rail-item:active .pill { transform: scale(0.92); transition: transform var(--d-fast-spatial) var(--e-fast-spatial); }
+.rail-item.on { color: var(--on-secondary-container); }
+.rail-item.on .pill::before { transform: scaleX(1); opacity: 1; }
+.rail-item.on .icon { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+
+.rail .avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--r-full);
+    object-fit: cover;
+    background: var(--surface-container-high);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 45%, transparent);
+    transition: box-shadow var(--d-effects) var(--e-effects), transform var(--d-fast-spatial) var(--e-fast-spatial);
+    cursor: pointer;
+}
+.rail .avatar:hover { box-shadow: 0 0 0 3px var(--primary); transform: scale(1.06); }
+
+/* ---------------------------------------------------------------- content */
+
+.content {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0 var(--s-s) var(--s-s) 0;
+    border-radius: var(--r-xl);
+    background: color-mix(in srgb, var(--surface-container-low) calc(var(--opacity) * 100%), transparent);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+:root[data-transparency='off'] .content { background: var(--surface-container-low); }
+
+.topbar {
+    display: flex;
+    align-items: center;
+    gap: var(--s-m);
+    padding: var(--s-m) var(--s-xl);
+    flex: 0 0 auto;
+}
+
+.search {
+    display: flex;
+    align-items: center;
+    gap: var(--s-m);
+    height: 48px;
+    flex: 1 1 auto;
+    max-width: 560px;
+    padding: 0 var(--s-l);
+    border-radius: var(--r-full);
+    background: var(--surface-container-high);
+    color: var(--on-surface-variant);
+    transition:
+        background-color var(--d-effects) var(--e-effects),
+        box-shadow var(--d-effects) var(--e-effects),
+        max-width var(--d-spatial) var(--e-spatial);
+}
+.search:focus-within {
+    background: var(--surface-container-highest);
+    box-shadow: 0 0 0 2px var(--primary);
+    max-width: 720px;
+}
+.search input {
+    flex: 1 1 auto;
+    min-width: 0;
+    font: inherit;
+    font-size: var(--t-body-l);
+    color: var(--on-surface);
+    background: none;
+    border: none;
+    outline: none;
+    user-select: text;
+}
+.search input::placeholder { color: var(--on-surface-variant); }
+
+.view {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 0 var(--s-xl) var(--s-xl);
+}
+
+/* Views cross-fade and rise slightly on entry. */
+.view-enter { animation: viewIn var(--d-spatial) var(--e-spatial) both; }
+@keyframes viewIn {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+}
+
+.section-title {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-m);
+    margin: var(--s-li) 0 var(--s-m);
+    font-size: var(--t-title-l);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+}
+.section-title:first-child { margin-top: var(--s-s); }
+.section-title .count { font-size: var(--t-body-s); color: var(--on-surface-variant); font-weight: 400; }
+
+/* ================================================================ track rows */
+
+.tracklist { display: flex; flex-direction: column; gap: 2px; }
+
+.track {
+    display: flex;
+    align-items: center;
+    gap: var(--s-m);
+    padding: var(--s-s);
+    border-radius: var(--r-l);
+    position: relative;
+    transition:
+        background-color var(--d-fast-effects) var(--e-fast-effects),
+        transform var(--d-fast-spatial) var(--e-fast-spatial);
+    cursor: pointer;
+}
+:root[data-compact='on'] .track { padding: 5px var(--s-s); }
+.track:hover { background: var(--surface-container-high); }
+.track:active { transform: scale(0.994); }
+.track.playing { background: color-mix(in srgb, var(--primary) 14%, transparent); }
+.track.playing .title { color: var(--primary); }
+
+.track .art {
+    position: relative;
+    width: 52px;
+    height: 52px;
+    border-radius: var(--r-m);
+    flex: 0 0 auto;
+    overflow: hidden;
+    background: var(--surface-container-highest);
+}
+:root[data-compact='on'] .track .art { width: 42px; height: 42px; }
+.track .art img { width: 100%; height: 100%; object-fit: cover; }
+.track .art .eq-badge {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: color-mix(in srgb, var(--scrim) 62%, transparent);
+    opacity: 0;
+    transition: opacity var(--d-fast-effects) var(--e-fast-effects);
+}
+.track.playing .art .eq-badge { opacity: 1; }
+.track.playing:hover .art .eq-badge { opacity: 0; }
+
+.track .art .overlay {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: rgb(0 0 0 / 0.45);
+    color: #fff;
+    opacity: 0;
+    transition: opacity var(--d-fast-effects) var(--e-fast-effects);
+}
+.track:hover .art .overlay { opacity: 1; }
+
+.track .meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
+.track .title { font-size: var(--t-body-l); font-weight: 500; }
+:root[data-compact='on'] .track .title { font-size: var(--t-body); }
+.track .sub { font-size: var(--t-body-s); color: var(--on-surface-variant); }
+
+.track .stats {
+    display: flex;
+    align-items: center;
+    gap: var(--s-m);
+    font-size: var(--t-body-s);
+    color: var(--on-surface-variant);
+    flex: 0 0 auto;
+}
+.track .actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex: 0 0 auto;
+    opacity: 0;
+    transition: opacity var(--d-fast-effects) var(--e-fast-effects);
+}
+.track:hover .actions, .track.playing .actions { opacity: 1; }
+/* a liked track keeps its heart on show even when the row is not hovered */
+.track:not(:hover) .actions:has(.like.on) { opacity: 1; }
+.track:not(:hover) .actions:has(.like.on) > :not(.like) { opacity: 0; }
+.track .actions .like.on { color: var(--primary); }
+
+/* Three animated bars shown on the row that is currently playing. */
+.eq { display: flex; align-items: flex-end; gap: 2px; height: 16px; width: 16px; }
+.eq i {
+    flex: 1;
+    height: 100%;
+    background: var(--primary);
+    border-radius: 1px;
+    /* scaleY rather than height: animating height inside a long list re-lays out and
+       re-rasters the list on every frame - 94% of a core on a 176 track Likes list,
+       against 23% for this. scaleY(0) is the resting state, so a bar that has not
+       started yet is invisible, exactly as a zero height left it. */
+    transform-origin: bottom;
+    transform: scaleY(0);
+}
+/* Every row carries a badge, and a hidden one is only opacity:0 - which does not stop a
+   CSS animation. On that same list it left 528 animations running and repainting every
+   frame, for three bars that only the playing row ever shows. */
+.track.playing .eq i { animation: eqBounce 900ms var(--e-effects) infinite alternate; }
+.track.playing .eq i:nth-child(2) { animation-delay: 180ms; }
+.track.playing .eq i:nth-child(3) { animation-delay: 360ms; }
+:root[data-motion='off'] .eq i { animation: none; transform: scaleY(0.6); }
+.eq.paused i { animation-play-state: paused; }
+@keyframes eqBounce { from { transform: scaleY(0.22); } to { transform: scaleY(1); } }
+
+/* ================================================================ cards */
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: var(--s-l);
+}
+
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-s);
+    padding: var(--s-s);
+    border-radius: var(--r-xl);
+    transition:
+        background-color var(--d-fast-effects) var(--e-fast-effects),
+        transform var(--d-fast-spatial) var(--e-fast-spatial);
+    cursor: pointer;
+}
+.card:hover { background: var(--surface-container-high); }
+.card:active { transform: scale(0.97); }
+
+.card .art {
+    position: relative;
+    aspect-ratio: 1;
+    border-radius: var(--r-l);
+    overflow: hidden;
+    background: var(--surface-container-highest);
+    box-shadow: var(--shadow-1);
+}
+.card .art img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--d-slow-spatial) var(--e-spatial); }
+.card:hover .art img { transform: scale(1.06); }
+.card.round .art { border-radius: var(--r-full); }
+
+.card .play {
+    position: absolute;
+    right: var(--s-s);
+    bottom: var(--s-s);
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: var(--r-l);
+    background: var(--primary);
+    color: var(--on-primary);
+    box-shadow: var(--shadow-2);
+    opacity: 0;
+    transform: translateY(10px) scale(0.8);
+    transition:
+        opacity var(--d-fast-effects) var(--e-fast-effects),
+        transform var(--d-fast-spatial) var(--e-fast-spatial),
+        border-radius var(--d-fast-spatial) var(--e-fast-spatial);
+}
+.card:hover .play { opacity: 1; transform: none; }
+.card .play:hover { border-radius: var(--r-full); }
+.card .play:active { transform: scale(0.9); }
+
+.card .name { font-size: var(--t-body); font-weight: 500; padding: 0 var(--s-xs); }
+.card .by { font-size: var(--t-body-s); color: var(--on-surface-variant); padding: 0 var(--s-xs); }
+
+/* ================================================================ detail header */
+
+.detail-head {
+    display: flex;
+    gap: var(--s-xl);
+    padding: var(--s-l) 0 var(--s-xl);
+    align-items: flex-end;
+}
+.detail-head .art {
+    width: 200px;
+    height: 200px;
+    border-radius: var(--r-xl);
+    object-fit: cover;
+    flex: 0 0 auto;
+    background: var(--surface-container-highest);
+    box-shadow: var(--shadow-3);
+}
+.detail-head .art.round { border-radius: var(--r-full); }
+.detail-head .info { display: flex; flex-direction: column; gap: var(--s-s); min-width: 0; }
+.detail-head .kind {
+    font-size: var(--t-label);
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--primary);
+}
+.detail-head h1 { font-size: var(--t-headline); font-weight: 600; letter-spacing: -0.02em; }
+.detail-head .sub { font-size: var(--t-body); color: var(--on-surface-variant); }
+.detail-head .buttons { display: flex; gap: var(--s-s); margin-top: var(--s-s); }
+
+/* ================================================================ player bar */
+
+.playbar {
+    display: flex;
+    align-items: center;
+    gap: var(--s-l);
+    height: 92px;
+    padding: 0 var(--s-l) var(--s-s);
+    flex: 0 0 auto;
+    z-index: 30;
+}
+
+.playbar .now {
+    display: flex;
+    align-items: center;
+    gap: var(--s-m);
+    width: 300px;
+    flex: 0 0 auto;
+    min-width: 0;
+}
+.playbar .now .art {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 60px;
+    height: 60px;
+    flex: 0 0 auto;
+    border-radius: var(--r-m);
+    overflow: hidden;
+    background: var(--surface-container-high);
+    box-shadow: var(--shadow-1);
+    cursor: pointer;
+    transition: transform var(--d-spatial) var(--e-spatial), border-radius var(--d-spatial) var(--e-spatial);
+}
+.playbar .now .art img {
+    grid-area: 1 / 1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: opacity var(--d-effects) var(--e-effects);
+}
+/* Shown before anything is queued, instead of an empty grey box. */
+.playbar .now .art .art-fallback {
+    grid-area: 1 / 1;
+    /* the glyph box must stay square, or the icon reads as stretched */
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    font-size: 24px;
+    line-height: 1;
+    color: var(--on-surface-variant);
+    opacity: 0;
+    transition: opacity var(--d-effects) var(--e-effects);
+}
+.playbar .now .art.no-art { cursor: default; box-shadow: none; }
+.playbar .now .art.no-art img { opacity: 0; }
+.playbar .now .art.no-art .art-fallback { opacity: 0.65; }
+.playbar .now .art.no-art:hover { transform: none; border-radius: var(--r-m); }
+.playbar .now .art:hover { transform: scale(1.06) translateY(-2px); border-radius: var(--r-l); }
+.playbar .now .meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.playbar .now .title { font-size: var(--t-body); font-weight: 500; }
+.playbar .now .sub { font-size: var(--t-body-s); color: var(--on-surface-variant); }
+
+.playbar .center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+.playbar .controls { display: flex; align-items: center; gap: var(--s-xs); }
+
+.play-btn {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    margin: 0 var(--s-s);
+    border-radius: var(--r-l);
+    background: var(--primary);
+    color: var(--on-primary);
+    transition:
+        border-radius var(--d-fast-spatial) var(--e-fast-spatial),
+        transform var(--d-fast-spatial) var(--e-fast-spatial),
+        filter var(--d-fast-effects) var(--e-fast-effects);
+}
+.play-btn:hover { filter: brightness(1.1); border-radius: var(--r-full); }
+.play-btn:active { transform: scale(0.9); border-radius: var(--r-m); }
+
+.seekrow {
+    display: flex;
+    align-items: center;
+    gap: var(--s-m);
+    width: 100%;
+    max-width: 720px;
+    font-size: var(--t-label);
+    color: var(--on-surface-variant);
+}
+
+/* SoundCloud's own waveform peaks, drawn as the seek bar. */
+.waveform {
+    position: relative;
+    flex: 1 1 auto;
+    height: 34px;
+    cursor: pointer;
+    /* the bar is scrubbed with pointer capture, so the browser must not pan or select */
+    touch-action: none;
+    user-select: none;
+}
+.waveform.scrubbing { cursor: grabbing; }
+.waveform canvas { width: 100%; height: 100%; display: block; }
+.waveform .hover-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--on-surface);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--d-fast-effects) var(--e-fast-effects);
+}
+.waveform:hover .hover-line { opacity: 0.5; }
+.waveform.scrubbing .hover-line { opacity: 0.9; width: 3px; }
+
+/* A track SoundCloud only serves DRM-protected: visibly there, visibly not playable. */
+.track .dead-mark { display: none; color: var(--on-surface-variant); opacity: 0.8; }
+.track.unavailable .dead-mark { display: inline-flex; }
+.track.unavailable { opacity: 0.42; cursor: not-allowed; }
+.track.unavailable:hover { background: transparent; opacity: 0.55; }
+.track.unavailable .art .overlay { display: none; }
+.track.unavailable .meta .title { text-decoration: line-through; text-decoration-thickness: 1px; }
+
+.playbar .right {
+    display: flex;
+    align-items: center;
+    gap: var(--s-xs);
+    width: 300px;
+    flex: 0 0 auto;
+    justify-content: flex-end;
+}
+.playbar .volume { width: 110px; display: flex; align-items: center; }
+.playbar .volume .slider .track { height: 8px; }
+.playbar .volume .slider .knob { height: 20px; }
+
+#viz-mini { width: 64px; height: 30px; opacity: 0.9; }
+
+/* ================================================================ sheets */
+
+.scrim {
+    position: absolute;
+    inset: 0;
+    /* A full-window backdrop-filter forces Chromium to re-blur the whole window on every
+       composited frame, which is what made scrolling the settings dialog stutter. The
+       compositor already blurs behind the transparent window, so tint instead. */
+    background: color-mix(in srgb, var(--scrim) 68%, transparent);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--d-normal) var(--e-standard);
+    z-index: 50;
+}
+.scrim.open { opacity: 1; pointer-events: auto; }
+
+.dialog {
+    position: absolute;
+    z-index: 51;
+    left: 50%;
+    top: 50%;
+    width: min(680px, calc(100% - 64px));
+    max-height: calc(100% - 96px);
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--r-xli);
+    background: var(--surface-container-high);
+    box-shadow: var(--shadow-3);
+    transform: translate(-50%, -46%) scale(0.92);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+        opacity var(--d-effects) var(--e-effects),
+        transform var(--d-spatial) var(--e-spatial);
+    /* its own compositing layer, so scrolling inside repaints only the dialog */
+    will-change: transform;
+    contain: layout style;
+}
+.dialog.open { opacity: 1; transform: translate(-50%, -50%) scale(1); pointer-events: auto; }
+.dialog header {
+    display: flex;
+    align-items: center;
+    gap: var(--s-m);
+    padding: var(--s-xl) var(--s-xl) var(--s-m);
+    flex: 0 0 auto;
+}
+.dialog header h2 { font-size: var(--t-title-l); font-weight: 500; flex: 1 1 auto; }
+.dialog .dialog-body {
+    padding: 0 var(--s-xl) var(--s-xl);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    contain: paint;
+}
+
+/* Full-height now-playing panel, slides up over the content area. */
+.nowplaying {
+    position: absolute;
+    inset: 0;
+    z-index: 45;
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--r-xl);
+    overflow: hidden;
+    background: var(--surface-container-low);
+    transform: translateY(100%);
+    transition: transform var(--d-slow-spatial) var(--e-spatial);
+}
+.nowplaying.open { transform: none; }
+.nowplaying .backdrop {
+    position: absolute;
+    inset: -20%;
+    background-size: cover;
+    background-position: center;
+    filter: blur(90px) saturate(1.7);
+    opacity: 0.5;
+    transform: scale(1.2);
+    transition: background-image var(--d-xl) var(--e-standard), opacity var(--d-large) var(--e-standard);
+}
+.nowplaying .np-inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-l);
+    flex: 1 1 auto;
+    padding: var(--s-xl);
+    text-align: center;
+}
+.np-art-wrap {
+    position: relative;
+    display: grid;
+    place-items: center;
+}
+#viz-radial {
+    position: absolute;
+    grid-area: 1 / 1;
+    /* explicit size: a canvas will not stretch to its offsets on its own */
+    width: 175%;
+    height: 175%;
+    pointer-events: none;
+    /* fade out before the rings reach the title underneath */
+    mask-image: radial-gradient(circle closest-side, #000 80%, transparent 100%);
+}
+.nowplaying .np-art { grid-area: 1 / 1; }
+/* The halo canvas is absolutely positioned and reaches past the artwork, so without
+   this it paints over the title instead of behind it. */
+.nowplaying .np-inner > * { position: relative; z-index: 1; }
+
+.nowplaying .np-art {
+    width: min(340px, 42vh);
+    height: min(340px, 42vh);
+    border-radius: var(--r-xli);
+    object-fit: cover;
+    box-shadow: var(--shadow-3);
+    background: var(--surface-container-highest);
+    transition: transform var(--d-slow-spatial) var(--e-spatial);
+}
+.nowplaying.playing .np-art { transform: scale(1); }
+.nowplaying .np-art.paused { transform: scale(0.93); }
+.nowplaying h1 { font-size: var(--t-headline); font-weight: 600; letter-spacing: -0.02em; }
+.nowplaying .np-artist { font-size: var(--t-body-l); color: var(--on-surface-variant); }
+.nowplaying .np-context { font-size: var(--t-body-s); margin-top: var(--s-xs); letter-spacing: 0.02em; }
+.nowplaying .np-actions {
+    display: flex;
+    gap: var(--s-s);
+    padding: var(--s-s);
+    border-radius: var(--r-full);
+    background: color-mix(in srgb, var(--surface-container-high) 72%, transparent);
+    backdrop-filter: blur(12px);
+}
+.nowplaying .np-close { position: absolute; top: var(--s-m); right: var(--s-m); z-index: 2; }
+#viz-full {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    /* A canvas is a replaced element: with only left/right set it keeps its intrinsic
+       size (here height x 2:1) instead of stretching, so the width must be explicit. */
+    width: 100%;
+    height: 240px;
+    opacity: 0.85;
+    pointer-events: none;
+    /* fade the spectrum into the panel instead of cutting it off at the edges */
+    mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+}
+
+:root[data-viz='radial'] #viz-full { display: none; }
+:root:not([data-viz='radial']) #viz-radial { display: none; }
+:root[data-viz='off'] #viz-radial,
+:root[data-viz='off'] #viz-full,
+:root[data-viz='off'] #viz-mini { display: none; }
+
+/* ================================================================ queue drawer */
+
+.queue {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 360px;
+    z-index: 46;
+    display: flex;
+    flex-direction: column;
+    padding: var(--s-l);
+    gap: var(--s-s);
+    background: var(--surface-container);
+    border-radius: var(--r-xl) 0 0 var(--r-xl);
+    box-shadow: var(--shadow-3);
+    transform: translateX(100%);
+    transition: transform var(--d-spatial) var(--e-spatial);
+}
+.queue.open { transform: none; }
+.queue header { display: flex; align-items: center; gap: var(--s-s); }
+.queue header h2 { font-size: var(--t-title); font-weight: 500; flex: 1 1 auto; }
+.queue .list { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 2px; }
+
+/* ================================================================ settings */
+
+.settings-group { margin-bottom: var(--s-xl); }
+.settings-group > h3 {
+    font-size: var(--t-label);
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--primary);
+    margin-bottom: var(--s-s);
+    padding-left: var(--s-xs);
+}
+.settings-group .items {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    border-radius: var(--r-l);
+    overflow: hidden;
+}
+
+.setting {
+    display: flex;
+    align-items: center;
+    gap: var(--s-l);
+    padding: var(--s-m) var(--s-l);
+    background: var(--surface-container);
+    transition: background-color var(--d-fast-effects) var(--e-fast-effects);
+}
+.setting:first-child { border-radius: var(--r-l) var(--r-l) var(--r-xs) var(--r-xs); }
+.setting:last-child { border-radius: var(--r-xs) var(--r-xs) var(--r-l) var(--r-l); }
+.setting:only-child { border-radius: var(--r-l); }
+.dialog-body.scrolling .setting { transition: none; }
+.setting:hover { background: var(--surface-container-high); }
+.setting .text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.setting .text .name { font-size: var(--t-body); font-weight: 500; }
+.setting .text .desc { font-size: var(--t-body-s); color: var(--on-surface-variant); line-height: 1.4; }
+.setting .control { flex: 0 0 auto; display: flex; align-items: center; gap: var(--s-m); }
+.setting .control .slider { width: 170px; }
+.setting .value { font-size: var(--t-body-s); min-width: 44px; text-align: right; color: var(--on-surface-variant); }
+.setting.column { flex-direction: column; align-items: stretch; gap: var(--s-m); }
+
+.swatches { display: flex; gap: var(--s-s); flex-wrap: wrap; }
+.swatch {
+    width: 30px;
+    height: 30px;
+    border-radius: var(--r-full);
+    cursor: pointer;
+    transition: transform var(--d-fast-spatial) var(--e-fast-spatial), box-shadow var(--d-effects) var(--e-effects);
+}
+.swatch:hover { transform: scale(1.14); }
+.swatch.on { box-shadow: 0 0 0 3px var(--surface-container), 0 0 0 5px var(--on-surface); }
+
+/* ================================================================ login */
+
+.login {
+    position: absolute;
+    inset: 40px 0 0 0;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-l);
+    padding: var(--s-xxl);
+    text-align: center;
+    background: var(--surface);
+    animation: viewIn var(--d-large) var(--e-spatial) both;
+}
+.login .glow {
+    position: absolute;
+    width: 620px;
+    height: 620px;
+    border-radius: var(--r-full);
+    background: radial-gradient(circle, color-mix(in srgb, var(--primary) 30%, transparent), transparent 68%);
+    filter: blur(60px);
+    animation: breathe 9s ease-in-out infinite;
+    pointer-events: none;
+}
+@keyframes breathe { 0%, 100% { transform: scale(1); opacity: 0.75; } 50% { transform: scale(1.16); opacity: 1; } }
+:root[data-motion='off'] .login .glow { animation: none; }
+
+.login .mark {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 96px;
+    height: 96px;
+    border-radius: var(--r-xli);
+    background: linear-gradient(140deg, var(--primary), var(--tertiary));
+    color: var(--on-primary);
+    box-shadow: var(--shadow-3);
+}
+.login h1 { position: relative; font-size: var(--t-headline); font-weight: 600; letter-spacing: -0.02em; }
+.login p { position: relative; max-width: 460px; color: var(--on-surface-variant); line-height: 1.55; }
+
+.steps {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-s);
+    width: min(520px, 100%);
+    margin-top: var(--s-s);
+    text-align: left;
+}
+.step {
+    display: flex;
+    align-items: center;
+    gap: var(--s-m);
+    padding: var(--s-m) var(--s-l);
+    border-radius: var(--r-l);
+    background: var(--surface-container);
+    transition: background-color var(--d-effects) var(--e-effects);
+}
+.step .num {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    flex: 0 0 auto;
+    border-radius: var(--r-full);
+    background: var(--secondary-container);
+    color: var(--on-secondary-container);
+    font-size: var(--t-body-s);
+    font-weight: 600;
+}
+.step.done .num { background: var(--primary); color: var(--on-primary); }
+.step .body { flex: 1 1 auto; min-width: 0; }
+.step .body .name { font-size: var(--t-body); font-weight: 500; }
+.step .body .desc { font-size: var(--t-body-s); color: var(--on-surface-variant); margin-top: 2px; line-height: 1.4; }
+
+.login .status {
+    position: relative;
+    min-height: 22px;
+    font-size: var(--t-body-s);
+    color: var(--on-surface-variant);
+    max-width: 520px;
+    line-height: 1.5;
+}
+.login .status.error { color: var(--error); }
+.login .status.ok { color: var(--primary); }
+
+.token-input {
+    width: 100%;
+    height: 44px;
+    padding: 0 var(--s-l);
+    border-radius: var(--r-m);
+    border: 1px solid var(--outline);
+    background: var(--surface-container-lowest);
+    color: var(--on-surface);
+    font-family: var(--font-mono);
+    font-size: var(--t-body-s);
+    outline: none;
+    user-select: text;
+}
+.token-input:focus { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+
+/* ================================================================ empty / toast */
+
+.empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-m);
+    padding: 80px var(--s-xl);
+    color: var(--on-surface-variant);
+    text-align: center;
+}
+.empty .icon { font-size: 56px; opacity: 0.45; }
+
+.center-fill { display: grid; place-items: center; padding: 80px 0; }
+
+.toasts {
+    position: absolute;
+    left: 50%;
+    bottom: 108px;
+    transform: translateX(-50%);
+    z-index: 70;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--s-s);
+    pointer-events: none;
+}
+.toast {
+    display: flex;
+    align-items: center;
+    gap: var(--s-s);
+    padding: var(--s-m) var(--s-li);
+    border-radius: var(--r-full);
+    background: var(--inverse-surface);
+    color: var(--inverse-on-surface);
+    font-size: var(--t-body-s);
+    box-shadow: var(--shadow-2);
+    animation: toastIn var(--d-spatial) var(--e-spatial) both;
+}
+.toast.leaving { animation: toastOut var(--d-effects) var(--e-standard-accel) both; }
+@keyframes toastIn { from { opacity: 0; transform: translateY(24px) scale(0.9); } to { opacity: 1; transform: none; } }
+@keyframes toastOut { to { opacity: 0; transform: translateY(12px) scale(0.95); } }
+
+/* ================================================================ skeletons */
+
+.skeleton {
+    background: linear-gradient(
+        90deg,
+        var(--surface-container) 25%,
+        var(--surface-container-high) 37%,
+        var(--surface-container) 63%
+    );
+    background-size: 400% 100%;
+    animation: shimmer 1.4s ease-in-out infinite;
+    border-radius: var(--r-m);
+}
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+:root[data-motion='off'] .skeleton { animation: none; }

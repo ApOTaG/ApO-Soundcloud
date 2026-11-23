@@ -1,0 +1,14 @@
+{
+  "name": "caelestia-soundcloud",
+  "version": "1.0.0",
+  "description": "ApOSoundCloud - a SoundCloud client for Linux that matches the Caelestia desktop",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron43 ."
+  },
+  "license": "MIT",
+  "dependencies": {
+    "hls.js": "^1.7.2",
+    "mpris-service": "^2.1.2"
+  }
+}
